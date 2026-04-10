@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="User Interaction Entropy Analyzer – A data-driven usability evaluation system for dynamic web applications.">
+    <title>UIE Analyzer — Usability Evaluation System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- ═══════════════ SIDEBAR ═══════════════ -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <rect width="28" height="28" rx="8" fill="url(#brandGrad)"/>
+                    <path d="M8 14L12 10L16 14L20 8" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="20" cy="8" r="2" fill="#fff"/>
+                    <defs><linearGradient id="brandGrad" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+                </svg>
+            </div>
+            <span class="brand-text">UIE Analyzer</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-section="dashboard" id="nav-dashboard">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-section="sessions" id="nav-sessions">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>Session Logs</span>
+            </a>
+            <a href="#" class="nav-item" data-section="analytics" id="nav-analytics">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span>Analytics</span>
+            </a>
+            <a href="#" class="nav-item" data-section="reports" id="nav-reports">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Reports</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-footer-info">
+                <span class="version-badge">v2.1.0</span>
+                <span class="footer-label">Research Prototype</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+    <main class="main-content">
+        <!-- TOP NAVBAR -->
+        <header class="top-navbar" id="topNavbar">
+            <div class="navbar-left">
+                <button class="menu-toggle" id="menuToggle" aria-label="Toggle sidebar">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <h1 class="navbar-title">User Interaction Entropy Analyzer</h1>
+            </div>
+            <div class="navbar-right">
+                <div class="live-indicator" id="liveIndicator">
+                    <span class="live-dot"></span>
+                    <span class="live-text">Live Tracking Simulation</span>
+                </div>
+                <div class="session-badge" id="sessionBadge">
+                    Session: <span id="sessionId">—</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ═══════════════ SECTION: DASHBOARD ═══════════════ -->
+        <section class="content-section active" id="section-dashboard">
+
+            <!-- KPI Row -->
+            <div class="kpi-row">
+                <div class="kpi-card" id="kpiTotalEvents">
+                    <div class="kpi-icon kpi-icon--events">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+                    </div>
+                    <div class="kpi-body">
+                        <span class="kpi-value" id="kpiEventsVal">0</span>
+                        <span class="kpi-label">Total Events</span>
+                    </div>
+                </div>
+                <div class="kpi-card" id="kpiEntropy">
+                    <div class="kpi-icon kpi-icon--entropy">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    </div>
+                    <div class="kpi-body">
+                        <span class="kpi-value" id="kpiEntropyVal">0.000</span>
+                        <span class="kpi-label">Shannon Entropy (H)</span>
+                    </div>
+                </div>
+                <div class="kpi-card" id="kpiBehavior">
+                    <div class="kpi-icon kpi-icon--behavior">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <div class="kpi-body">
+                        <span class="kpi-value" id="kpiBehaviorVal">—</span>
+                        <span class="kpi-label">Behavior Class</span>
+                    </div>
+                </div>
+                <div class="kpi-card" id="kpiSessionDuration">
+                    <div class="kpi-icon kpi-icon--duration">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </div>
+                    <div class="kpi-body">
+                        <span class="kpi-value" id="kpiDurationVal">0s</span>
+                        <span class="kpi-label">Session Duration</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interaction Capture + Behavior Panel -->
+            <div class="grid-2col">
+                <!-- A. Interaction Capture Panel -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+                            Interaction Capture
+                        </h2>
+                        <span class="card-subtitle">Manual event triggers</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="event-buttons" id="eventButtons">
+                            <button class="event-btn event-btn--click" data-event="Click" id="btn-click">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 15l-2 5L9 9l11 4-5 2z"/></svg>
+                                Click
+                            </button>
+                            <button class="event-btn event-btn--scroll" data-event="Scroll" id="btn-scroll">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="6"/><line x1="12" y1="7" x2="12" y2="11"/></svg>
+                                Scroll
+                            </button>
+                            <button class="event-btn event-btn--nav" data-event="Navigation" id="btn-navigation">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3,11 22,2 13,21 11,13 3,11"/></svg>
+                                Navigation
+                            </button>
+                            <button class="event-btn event-btn--hover" data-event="Hover" id="btn-hover">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+                                Hover
+                            </button>
+                        </div>
+
+                        <div class="separator"></div>
+
+                        <!-- Simulation Modes -->
+                        <h3 class="subsection-title">Simulation Presets</h3>
+                        <div class="sim-buttons" id="simButtons">
+                            <button class="sim-btn sim-btn--structured" id="btn-structured" onclick="generateSimulation('structured')">
+                                <span class="sim-dot sim-dot--green"></span>
+                                Structured Session
+                            </button>
+                            <button class="sim-btn sim-btn--exploratory" id="btn-exploratory" onclick="generateSimulation('exploratory')">
+                                <span class="sim-dot sim-dot--yellow"></span>
+                                Exploratory Session
+                            </button>
+                            <button class="sim-btn sim-btn--disoriented" id="btn-disoriented" onclick="generateSimulation('disoriented')">
+                                <span class="sim-dot sim-dot--red"></span>
+                                Disoriented Session
+                            </button>
+                        </div>
+
+                        <button class="btn-reset" id="btnReset" onclick="resetSession()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1,4 1,10 7,10"/><path d="M3.51 15a9 9 0 105.2-12.68L1 10"/></svg>
+                            Reset Session
+                        </button>
+                    </div>
+                </div>
+
+                <!-- E. Behavior Classification Panel -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            Behavior Classification
+                        </h2>
+                        <span class="card-subtitle">Real-time usability assessment</span>
+                    </div>
+                    <div class="card-body behavior-panel">
+                        <div class="entropy-gauge" id="entropyGauge">
+                            <div class="gauge-ring">
+                                <svg viewBox="0 0 200 200" class="gauge-svg">
+                                    <circle cx="100" cy="100" r="85" class="gauge-bg"/>
+                                    <circle cx="100" cy="100" r="85" class="gauge-fill" id="gaugeFill"/>
+                                </svg>
+                                <div class="gauge-center">
+                                    <span class="gauge-value" id="gaugeValue">0.00</span>
+                                    <span class="gauge-unit">bits</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="behavior-status" id="behaviorStatus">
+                            <span class="status-badge status-badge--neutral" id="statusBadge">Awaiting Data</span>
+                            <p class="status-explanation" id="statusExplanation">Trigger events or run a simulation to begin entropy analysis.</p>
+                        </div>
+                        <div class="entropy-scale">
+                            <div class="scale-segment scale-segment--green">
+                                <span class="scale-range">&lt; 1.5</span>
+                                <span class="scale-label">Deterministic</span>
+                            </div>
+                            <div class="scale-segment scale-segment--yellow">
+                                <span class="scale-range">1.5 – 3.0</span>
+                                <span class="scale-label">Exploratory</span>
+                            </div>
+                            <div class="scale-segment scale-segment--red">
+                                <span class="scale-range">&gt; 3.0</span>
+                                <span class="scale-label">Disoriented</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Event Stream -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+                        Live Event Stream
+                    </h2>
+                    <span class="event-counter" id="eventCounter">0 events</span>
+                </div>
+                <div class="card-body">
+                    <div class="event-stream" id="eventStream">
+                        <div class="stream-empty">No events captured yet. Use the event buttons or run a simulation.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid-3col">
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">Event Distribution</h2></div>
+                    <div class="card-body chart-container"><canvas id="barChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">Entropy Over Time</h2></div>
+                    <div class="card-body chart-container"><canvas id="lineChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">Probability Share</h2></div>
+                    <div class="card-body chart-container"><canvas id="pieChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Probability & Entropy Tables -->
+            <div class="grid-2col">
+                <!-- C. Probability Engine -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                            Probability Engine
+                        </h2>
+                    </div>
+                    <div class="card-body">
+                        <table class="data-table" id="probabilityTable">
+                            <thead>
+                                <tr><th>Event</th><th>Count</th><th>Probability</th><th>Distribution</th></tr>
+                            </thead>
+                            <tbody id="probTableBody">
+                                <tr><td colspan="4" class="empty-row">No data</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- D. Entropy Engine -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                            Entropy Engine
+                        </h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="entropy-formula">
+                            <span class="formula-label">Shannon Entropy</span>
+                            <code class="formula-code">H = −Σ p(x) log₂ p(x)</code>
+                        </div>
+                        <div class="entropy-breakdown" id="entropyBreakdown">
+                            <div class="breakdown-empty">Compute entropy by generating events.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Workflow Pipeline -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 012 2v7"/><path d="M6 9v12"/></svg>
+                        Processing Pipeline
+                    </h2>
+                    <span class="card-subtitle">Data flow architecture</span>
+                </div>
+                <div class="card-body">
+                    <div class="pipeline" id="pipeline">
+                        <div class="pipeline-step" data-step="capture">
+                            <div class="step-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 15l-2 5L9 9l11 4-5 2z"/></svg>
+                            </div>
+                            <span class="step-label">User Events</span>
+                        </div>
+                        <div class="pipeline-arrow">
+                            <svg width="32" height="16" viewBox="0 0 32 16"><path d="M0 8h28M22 2l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+                        </div>
+                        <div class="pipeline-step" data-step="logging">
+                            <div class="step-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+                            </div>
+                            <span class="step-label">Logging</span>
+                        </div>
+                        <div class="pipeline-arrow">
+                            <svg width="32" height="16" viewBox="0 0 32 16"><path d="M0 8h28M22 2l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+                        </div>
+                        <div class="pipeline-step" data-step="processing">
+                            <div class="step-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>
+                            </div>
+                            <span class="step-label">Processing</span>
+                        </div>
+                        <div class="pipeline-arrow">
+                            <svg width="32" height="16" viewBox="0 0 32 16"><path d="M0 8h28M22 2l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+                        </div>
+                        <div class="pipeline-step" data-step="probability">
+                            <div class="step-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                            </div>
+                            <span class="step-label">Probability</span>
+                        </div>
+                        <div class="pipeline-arrow">
+                            <svg width="32" height="16" viewBox="0 0 32 16"><path d="M0 8h28M22 2l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+                        </div>
+                        <div class="pipeline-step" data-step="entropy">
+                            <div class="step-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                            </div>
+                            <span class="step-label">Entropy</span>
+                        </div>
+                        <div class="pipeline-arrow">
+                            <svg width="32" height="16" viewBox="0 0 32 16"><path d="M0 8h28M22 2l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+                        </div>
+                        <div class="pipeline-step" data-step="insight">
+                            <div class="step-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </div>
+                            <span class="step-label">Insight</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ═══════════════ SECTION: SESSION LOGS ═══════════════ -->
+        <section class="content-section" id="section-sessions">
+            <div class="section-header">
+                <h2>Session Logs</h2>
+                <p class="section-desc">Complete event history for the current session.</p>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Event Log</h2>
+                    <span class="event-counter" id="logEventCounter">0 events</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-scroll">
+                        <table class="data-table data-table--full" id="sessionLogTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Timestamp</th>
+                                    <th>Event Type</th>
+                                    <th>Component</th>
+                                    <th>Session</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sessionLogBody">
+                                <tr><td colspan="5" class="empty-row">No events logged</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════ SECTION: ANALYTICS ═══════════════ -->
+        <section class="content-section" id="section-analytics">
+            <div class="section-header">
+                <h2>Analytics</h2>
+                <p class="section-desc">Deep-dive into interaction patterns and entropy metrics.</p>
+            </div>
+            <div class="grid-2col">
+                <div class="card card--tall">
+                    <div class="card-header"><h2 class="card-title">Event Distribution</h2></div>
+                    <div class="card-body chart-container chart-container--tall"><canvas id="barChartLarge"></canvas></div>
+                </div>
+                <div class="card card--tall">
+                    <div class="card-header"><h2 class="card-title">Entropy Timeline</h2></div>
+                    <div class="card-body chart-container chart-container--tall"><canvas id="lineChartLarge"></canvas></div>
+                </div>
+            </div>
+            <div class="grid-2col">
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">Probability Distribution</h2></div>
+                    <div class="card-body chart-container"><canvas id="pieChartLarge"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">Entropy Computation Log</h2></div>
+                    <div class="card-body">
+                        <div class="entropy-breakdown" id="entropyBreakdownAnalytics">
+                            <div class="breakdown-empty">No data yet.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════ SECTION: REPORTS ═══════════════ -->
+        <section class="content-section" id="section-reports">
+            <div class="section-header">
+                <h2>Reports</h2>
+                <p class="section-desc">Generate and export usability evaluation reports.</p>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+                        Usability Evaluation Report
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="report-preview" id="reportPreview">
+                        <div class="report-header-block">
+                            <h3>UIE Analyzer — Evaluation Report</h3>
+                            <span class="report-timestamp" id="reportTimestamp">—</span>
+                        </div>
+                        <div class="report-grid">
+                            <div class="report-stat">
+                                <span class="report-stat-label">Total Events</span>
+                                <span class="report-stat-value" id="reportTotalEvents">0</span>
+                            </div>
+                            <div class="report-stat">
+                                <span class="report-stat-label">Entropy (H)</span>
+                                <span class="report-stat-value" id="reportEntropy">0.000</span>
+                            </div>
+                            <div class="report-stat">
+                                <span class="report-stat-label">Classification</span>
+                                <span class="report-stat-value" id="reportClassification">—</span>
+                            </div>
+                            <div class="report-stat report-stat--wide">
+                                <span class="report-stat-label">Recommendation</span>
+                                <span class="report-stat-value report-stat-value--rec" id="reportRecommendation">—</span>
+                            </div>
+                        </div>
+                        <div class="report-detail" id="reportDetail">
+                            <p>Run a session to generate report data.</p>
+                        </div>
+                    </div>
+                    <button class="btn-export" id="btnExport" onclick="exportReport()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Export Report
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
